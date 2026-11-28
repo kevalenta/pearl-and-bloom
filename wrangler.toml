@@ -25,6 +25,7 @@ bucket_name = "pearl-and-bloom-photos"
 # Secrets (set in the Cloudflare dashboard → Worker → Settings → Variables, never in git):
 #   MS_CLIENT_SECRET   (Microsoft Graph app secret)
 #   ADMIN_TOKEN        (long random string; the admin app on the pearlbloom VM sends it)
+#   SHOP_NOTIFY_TO     (private recipient for new-order notifications; defaults to SHOP_FROM)
 [vars]
 SHOP_FROM = "orders@pearlandbloom.us"
 SHOP_NAME = "Pearl & Bloom"

@@ -198,7 +198,7 @@ async function graphSend(env, token, { to, subject, text, replyTo }) {
 
 async function sendOrderEmails(env, o) {
   const shopName = env.SHOP_NAME || "Pearl & Bloom";
-  const shopTo = env.SHOP_FROM || "orders@pearlandbloom.us";
+  const shopTo = env.SHOP_NOTIFY_TO?.trim() || env.SHOP_FROM || "orders@pearlandbloom.us";
   const lines = o.items.map((it, i) => `${i + 1}. ${it.name} - $${it.price.toFixed(2)}`).join("\n");
   const shipTo = [o.customer, o.address, `${o.city}, ${o.state} ${o.zip}`, o.phone ? `Phone: ${o.phone}` : ""].filter(Boolean).join("\n");
 
