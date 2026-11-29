@@ -184,6 +184,82 @@ document.querySelectorAll('.filter').forEach(btn=>{
 
 renderCart();
 
+// ---- Customer reviews ----
+const reviewForm=document.getElementById('reviewForm');
+if(reviewForm){
+  const reviewGrid=document.getElementById('reviewGrid');
+  const reviewRating=document.getElementById('reviewRating');
+  const reviewComment=document.getElementById('reviewComment');
+  const reviewStatus=document.getElementById('reviewStatus');
+  const postButton=reviewForm.querySelector('button[type="submit"]');
+  let pendingReview;
+
+  function showReview(review){
+    const id=String(review.id);
+    const next=Array.from(reviewGrid.children).find(card=>!card.dataset.reviewId || Number(card.dataset.reviewId)<=review.id);
+    if(next?.dataset.reviewId===id) return;
+
+    const card=document.createElement('blockquote');
+    card.dataset.reviewId=id;
+    const stars=document.createElement('span');
+    stars.className='review-stars-display';
+    stars.setAttribute('role','img');
+    stars.setAttribute('aria-label',`${review.rating} out of 5 stars`);
+    stars.textContent='★'.repeat(review.rating)+'☆'.repeat(5-review.rating);
+    const comment=document.createElement('p');
+    comment.className='review-comment';
+    comment.textContent=review.comment;
+    card.append(stars,comment);
+    reviewGrid.insertBefore(card,next || null);
+  }
+
+  fetch('/api/reviews').then(async response=>{
+    if(!response.ok) return;
+    const {reviews}=await response.json();
+    reviews.forEach(showReview);
+  }).catch(()=>{});
+
+  reviewForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(postButton.disabled) return;
+    const rating=Number(new FormData(reviewForm).get('rating'));
+    const comment=reviewComment.value.trim();
+    if(!comment){
+      reviewStatus.textContent='Please write a review before posting.';
+      reviewComment.focus();
+      return;
+    }
+    if(pendingReview?.rating!==rating || pendingReview.comment!==comment){
+      pendingReview={submissionId:crypto.randomUUID(),rating,comment};
+    }
+
+    postButton.disabled=true;
+    reviewRating.disabled=true;
+    reviewComment.readOnly=true;
+    reviewStatus.textContent='Posting your review…';
+    try{
+      const response=await fetch('/api/reviews',{
+        method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(pendingReview)
+      });
+      const data=await response.json();
+      if(!response.ok){
+        reviewStatus.textContent=data.error || 'Could not post your review. Please try again.';
+        return;
+      }
+      showReview(data.review);
+      pendingReview=undefined;
+      reviewForm.reset();
+      reviewStatus.textContent='Thank you! Your review has been posted.';
+    }catch{
+      reviewStatus.textContent='Could not post your review. Please try again.';
+    }finally{
+      postButton.disabled=false;
+      reviewRating.disabled=false;
+      reviewComment.readOnly=false;
+    }
+  });
+}
+
 const selectedColors=[];
 document.querySelectorAll('.color-dot').forEach(dot=>{
   dot.addEventListener('click',()=>{
