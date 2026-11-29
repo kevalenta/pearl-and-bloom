@@ -1,17 +1,18 @@
 :root{
   --pink:#ff8fbd; --pink2:#ffd9e9; --pink3:#fff1f7;
   --hero-text:#e7a4bf;
+  --page-blush:#fff8fc; --review-cream:#fff7ee;
   --yellow:#ffe27b; --blue:#87c9ff; --mint:#bfe9d3;
   --purple:#d9c2ff; --cream:#fffdfa; --ink:#705b67;
   --line:#f2dbe5; --white:#fff;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:"DM Sans",sans-serif;background:linear-gradient(#fffdfa,#fffafc);color:var(--ink)}
+body{margin:0;font-family:"DM Sans",sans-serif;background:var(--page-blush);color:var(--ink)}
 button,input,select{font:inherit}
 button{cursor:pointer}
 .top-ribbon{height:48px;display:flex;justify-content:center;align-items:center;gap:10px;background:linear-gradient(90deg,#ffe4ee,#ffd7e8,#ffe8f1);color:#ff77aa;font-weight:700;font-size:18px}
-.site-header{background:rgba(255,255,255,.96);position:sticky;top:0;z-index:20;box-shadow:0 4px 18px rgba(140,89,113,.08)}
+.site-header{background:var(--page-blush);position:sticky;top:0;z-index:20;box-shadow:0 4px 18px rgba(140,89,113,.08)}
 .navbar{min-height:74px;padding:12px 4.5vw;display:grid;grid-template-columns:1fr auto;align-items:center;gap:22px}
 .nav-links{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
 .nav-links a{color:#ff73a8;text-decoration:none;font-weight:700}
@@ -21,10 +22,7 @@ button{cursor:pointer}
 .search input{border:0;outline:0;padding:9px;background:transparent;width:100%;color:#8d7080}
 .cart-button{border:0;background:transparent;font-size:24px;color:#6f6468;position:relative}
 .cart-badge{position:absolute;right:-8px;top:-7px;background:#ff8bb5;color:white;font-size:11px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-weight:800}
-.hero{min-height:560px;position:relative;overflow:hidden;padding:52px 7vw 38px;text-align:center;background:
-radial-gradient(circle at 18% 40%,rgba(255,226,235,.5),transparent 25%),
-radial-gradient(circle at 85% 38%,rgba(255,232,238,.55),transparent 28%),
-linear-gradient(180deg,#fffdfa,#fff)}
+.hero{min-height:560px;position:relative;overflow:hidden;padding:52px 7vw 38px;text-align:center}
 .hero-title{font-family:"Pacifico",cursive;font-weight:400;font-size:clamp(62px,9vw,132px);line-height:1.05;margin:18px 0 18px;
 background:linear-gradient(180deg,#fff2a7 0%,#ffe16e 50%,#ffd259 100%);
 -webkit-background-clip:text;background-clip:text;color:transparent;
@@ -70,11 +68,12 @@ input,select{border:1px solid #efdce5;border-radius:13px;padding:12px 13px;backg
 .primary{border:0;background:#ff8fbd;color:white;font-weight:800;border-radius:999px;padding:12px 18px}
 .orders{padding:70px 7vw;max-width:900px;margin:auto;text-align:center}
 .order-box{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;background:#eef8ff;padding:20px;border-radius:20px}
-.reviews{padding:65px 7vw;background:#fff6fa;text-align:center}
+.reviews{position:relative;isolation:isolate;padding:65px 7vw;border-top:1px solid var(--line);text-align:center;scroll-margin-top:130px}
+.review-daisies{position:absolute;inset:20px 5vw auto;z-index:-1;display:flex;justify-content:space-between;font-size:clamp(26px,4vw,56px);pointer-events:none}
 .review-grid{max-width:1050px;margin:25px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-blockquote{margin:0;background:white;border:1px solid #f1dbe4;border-radius:18px;padding:22px;color:#9f7890}
-.reviews{scroll-margin-top:130px}
-.review-form{max-width:480px;margin:28px auto 0;padding:22px;background:#fff;border:1px solid #f1dbe4;border-radius:18px;text-align:left;gap:8px}
+.review-grid blockquote,.review-form{background:var(--review-cream);border:1px solid #f1dbe4;border-radius:18px;padding:22px}
+.review-grid blockquote{margin:0;color:var(--ink)}
+.review-form{max-width:480px;margin:28px auto 0;text-align:left;gap:8px}
 .review-form h3{margin:0 0 6px;font-size:22px;color:#884866}
 .review-form label,.review-rating legend{color:var(--ink);font-weight:700}
 .review-rating{border:0;margin:0;padding:0}
@@ -84,14 +83,14 @@ blockquote{margin:0;background:white;border:1px solid #f1dbe4;border-radius:18px
 .review-stars span::before{content:"☆"}
 .review-stars label:has(input:checked) span::before,.review-stars label:has(~ label input:checked) span::before{content:"★"}
 .review-stars input:focus-visible + span{outline:2px solid #985170;outline-offset:4px;border-radius:3px}
-.review-form textarea{width:100%;border:1px solid #d9adbf;border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink);resize:vertical}
+.review-form textarea{width:100%;background:var(--cream);border:1px solid #d9adbf;border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink);resize:vertical}
 .review-form p{margin:0;color:var(--ink);font-size:14px}
 .review-form .primary{justify-self:start;background:#985170}
 .review-form .primary:disabled{opacity:.65;cursor:wait}
 .review-form .review-status:empty{margin-top:-8px}
 .review-stars-display{display:block;margin-bottom:8px;color:#985170;letter-spacing:2px}
 .review-comment{margin:0;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
-footer{padding:26px;text-align:center;background:linear-gradient(90deg,#ffe8f0,#fff4f8);color:#ff77aa;font-weight:700}
+footer{padding:26px;text-align:center;background:var(--page-blush);border-top:1px solid var(--line);color:#ff77aa;font-weight:700}
 .cart-drawer{position:fixed;right:-430px;top:0;width:min(410px,92vw);height:100vh;background:white;z-index:50;padding:24px;box-shadow:-10px 0 35px rgba(0,0,0,.12);transition:.3s}
 .cart-drawer.open{right:0}.overlay{display:none;position:fixed;inset:0;background:rgba(70,45,60,.25);z-index:40}.overlay.open{display:block}
 .cart-head{display:flex;justify-content:space-between;align-items:center}.cart-head button{border:0;background:none;font-size:28px}
@@ -328,31 +327,47 @@ footer{padding:26px;text-align:center;background:linear-gradient(90deg,#ffe8f0,#
 .hero-flowers.left{top:145px !important}
 .hero-flowers.right{top:145px !important}
 
-/* Simple pink flower emoji decoration */
-.emoji-flowers{
+/* Four white petals and a rotated copy make an eight-petal daisy. */
+.daisy{
+  --daisy-petals:
+    radial-gradient(ellipse 11% 21% at 50% 25%,white 82%,#efbfd3 88% 94%,transparent 100%),
+    radial-gradient(ellipse 21% 11% at 75% 50%,white 82%,#efbfd3 88% 94%,transparent 100%),
+    radial-gradient(ellipse 11% 21% at 50% 75%,white 82%,#efbfd3 88% 94%,transparent 100%),
+    radial-gradient(ellipse 21% 11% at 25% 50%,white 82%,#efbfd3 88% 94%,transparent 100%);
+  position:relative;
+  display:inline-block;
+  width:1em;
+  height:1em;
+  flex:none;
+  vertical-align:middle;
+  background:var(--daisy-petals);
+}
+.daisy::before,.daisy::after{content:"";position:absolute}
+.daisy::before{inset:0;background:var(--daisy-petals);transform:rotate(45deg)}
+.daisy::after{inset:37%;border:1px solid #df8aac;border-radius:50%;background:radial-gradient(circle at 32% 30%,#ffd4e6,#ed91b9 76%)}
+.petal.daisy{position:absolute;pointer-events:none}
+.daisy-cluster{
   width:auto !important;
   height:auto !important;
   display:block !important;
   font-size:58px !important;
-  letter-spacing:3px;
   white-space:nowrap;
+  pointer-events:none;
   filter:drop-shadow(0 5px 7px rgba(205,125,157,.10)) !important;
 }
-.emoji-flowers.left{
+.daisy-cluster.left{
   left:4vw !important;
   top:170px !important;
   transform:rotate(-7deg) !important;
 }
-.emoji-flowers.right{
+.daisy-cluster.right{
   right:4vw !important;
   top:170px !important;
   transform:rotate(7deg) !important;
 }
-@media(max-width:700px){
- .emoji-flowers{font-size:38px !important;opacity:.65 !important}
- .emoji-flowers.left{left:-5px !important;top:225px !important}
- .emoji-flowers.right{right:-5px !important;top:225px !important}
-}
+.daisy-cluster .daisy{margin:0 3px}
+.daisy-cluster .daisy:nth-child(2){width:.78em;height:.78em;transform:translateY(.16em) rotate(12deg)}
+.daisy-cluster .daisy:nth-child(3){width:.64em;height:.64em;transform:translateY(-.13em) rotate(-12deg)}
 
 .hero-title{
   background:none !important;
@@ -547,19 +562,14 @@ footer{padding:26px;text-align:center;background:linear-gradient(90deg,#ffe8f0,#
 
 /* ===== Fit any window width (nothing overlaps when narrow) ===== */
 
-/* Each 🌸 is its own span, so we can show fewer of them
-   as the window gets narrower and the words need the space. */
-.emoji-flowers span{margin:0 3px}
-
 /* Headings shrink smoothly instead of staying one fixed size. */
 .section-title,.custom-card h2,.orders h2,.reviews h2{font-size:clamp(26px,5.5vw,38px)}
 
 /* Medium window: keep one flower on each side, tucked to the edge. */
-@media(max-width:1150px){
-  .emoji-flowers span:nth-child(2),
-  .emoji-flowers span:nth-child(3){display:none}
-  .emoji-flowers.left{left:.5vw !important}
-  .emoji-flowers.right{right:.5vw !important}
+@media(900px < width <= 1150px){
+  .daisy-cluster .daisy:nth-child(n+2){display:none}
+  .daisy-cluster.left{left:.5vw !important}
+  .daisy-cluster.right{right:.5vw !important}
 }
 
 /* Small window: the floating petals were landing on the words. */
@@ -570,15 +580,14 @@ footer{padding:26px;text-align:center;background:linear-gradient(90deg,#ffe8f0,#
 /* Narrow window: put one row of flowers ABOVE the name instead of
    floating them beside it, so nothing can sit on top of the text. */
 @media(max-width:900px){
-  .emoji-flowers.left{
+  .daisy-cluster.left{
     position:static !important;
     transform:none !important;
     font-size:36px !important;
     opacity:1 !important;
     margin:0 0 2px !important;
   }
-  .emoji-flowers.left span{display:inline !important}
-  .emoji-flowers.right{display:none !important}
+  .daisy-cluster.right{display:none !important}
   .hero{padding-top:24px !important}
   .bio{margin-top:16px !important}
 }
