@@ -62,13 +62,31 @@
  <div class="track-result" id="trackResult" hidden></div>
 </section>
 
-<section class="reviews">
+<section class="reviews" id="reviews">
  <h2>Customer Love ♡</h2>
- <div class="review-grid">
+ <div class="review-grid" id="reviewGrid">
    <blockquote>“So cute and the colors are perfect!”<br><br>★★★★★</blockquote>
    <blockquote>“I love that I could customize mine.”<br><br>★★★★★</blockquote>
    <blockquote>“The perfect little gift.”<br><br>★★★★★</blockquote>
  </div>
+ <form class="review-form" id="reviewForm" method="post" aria-labelledby="reviewHeading">
+   <h3 id="reviewHeading">Leave a review</h3>
+   <fieldset class="review-rating" id="reviewRating">
+     <legend>Your rating</legend>
+     <div class="review-stars">
+       <label><input type="radio" name="rating" value="1" aria-label="1 star" required><span aria-hidden="true"></span></label>
+       <label><input type="radio" name="rating" value="2" aria-label="2 stars"><span aria-hidden="true"></span></label>
+       <label><input type="radio" name="rating" value="3" aria-label="3 stars"><span aria-hidden="true"></span></label>
+       <label><input type="radio" name="rating" value="4" aria-label="4 stars"><span aria-hidden="true"></span></label>
+       <label><input type="radio" name="rating" value="5" aria-label="5 stars"><span aria-hidden="true"></span></label>
+     </div>
+   </fieldset>
+   <label for="reviewComment">Your review</label>
+   <textarea name="comment" id="reviewComment" rows="3" maxlength="500" aria-describedby="reviewGuidance" required></textarea>
+   <p id="reviewGuidance">Reviews are public.</p>
+   <button type="submit" class="primary">Post review</button>
+   <p class="review-status" id="reviewStatus" role="status"></p>
+ </form>
 </section>
 </main>
 

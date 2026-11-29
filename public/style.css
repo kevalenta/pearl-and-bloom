@@ -73,6 +73,24 @@ input,select{border:1px solid #efdce5;border-radius:13px;padding:12px 13px;backg
 .reviews{padding:65px 7vw;background:#fff6fa;text-align:center}
 .review-grid{max-width:1050px;margin:25px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 blockquote{margin:0;background:white;border:1px solid #f1dbe4;border-radius:18px;padding:22px;color:#9f7890}
+.reviews{scroll-margin-top:130px}
+.review-form{max-width:480px;margin:28px auto 0;padding:22px;background:#fff;border:1px solid #f1dbe4;border-radius:18px;text-align:left;gap:8px}
+.review-form h3{margin:0 0 6px;font-size:22px;color:#884866}
+.review-form label,.review-rating legend{color:var(--ink);font-weight:700}
+.review-rating{border:0;margin:0;padding:0}
+.review-stars{display:flex;gap:4px}
+.review-stars label{position:relative;width:44px;height:44px;place-items:center;color:#985170;font-size:29px;line-height:1}
+.review-stars input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.review-stars span::before{content:"☆"}
+.review-stars label:has(input:checked) span::before,.review-stars label:has(~ label input:checked) span::before{content:"★"}
+.review-stars input:focus-visible + span{outline:2px solid #985170;outline-offset:4px;border-radius:3px}
+.review-form textarea{width:100%;border:1px solid #d9adbf;border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink);resize:vertical}
+.review-form p{margin:0;color:var(--ink);font-size:14px}
+.review-form .primary{justify-self:start;background:#985170}
+.review-form .primary:disabled{opacity:.65;cursor:wait}
+.review-form .review-status:empty{margin-top:-8px}
+.review-stars-display{display:block;margin-bottom:8px;color:#985170;letter-spacing:2px}
+.review-comment{margin:0;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
 footer{padding:26px;text-align:center;background:linear-gradient(90deg,#ffe8f0,#fff4f8);color:#ff77aa;font-weight:700}
 .cart-drawer{position:fixed;right:-430px;top:0;width:min(410px,92vw);height:100vh;background:white;z-index:50;padding:24px;box-shadow:-10px 0 35px rgba(0,0,0,.12);transition:.3s}
 .cart-drawer.open{right:0}.overlay{display:none;position:fixed;inset:0;background:rgba(70,45,60,.25);z-index:40}.overlay.open{display:block}

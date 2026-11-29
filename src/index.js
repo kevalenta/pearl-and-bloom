@@ -1,8 +1,9 @@
 // Pearl & Bloom — the tiny backend.
 //
-// Two jobs:
+// Storefront endpoints:
 //   POST /api/order               take an order from the checkout form, save it, email the shop + customer
 //   GET  /api/order?number&email  look an order up so "Track an order" works
+//   GET / POST /api/reviews       read recent reviews or post a new one
 //
 // Everything else (the HTML, CSS, JS, photos) is served automatically from public/.
 // Email goes out through Microsoft 365 (Graph API) as orders@pearlandbloom.us.
@@ -32,6 +33,9 @@ export default {
     if (url.pathname === "/api/order" && request.method === "GET") {
       return findOrder(url, env);
     }
+    if (url.pathname === "/api/reviews") {
+      return handleReviews(request, env.DB);
+    }
     if (url.pathname.startsWith("/api/")) {
       return json({ error: "Not found" }, 404);
     }
@@ -39,6 +43,82 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+// ---------- customer reviews ----------
+
+const REVIEW_LIMIT = 12;
+const REVIEW_LENGTH = 500;
+const REVIEW_BODY_LIMIT = 4096;
+const REVIEW_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+async function handleReviews(request, db) {
+  try {
+    if (request.method === "GET") {
+      const { results } = await withReviewTable(db, () => db.prepare(
+        "SELECT id, rating, comment FROM reviews ORDER BY id DESC LIMIT ?"
+      ).bind(REVIEW_LIMIT).all());
+      return json({ reviews: results }, 200, { "cache-control": "no-store" });
+    }
+    if (request.method === "POST") return await saveReview(request, db);
+    return json({ error: "Method not allowed" }, 405, { allow: "GET, POST" });
+  } catch (error) {
+    console.error("Review storage failed", error);
+    return json({ error: "Reviews are temporarily unavailable. Please try again." }, 503);
+  }
+}
+
+async function saveReview(request, db) {
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || "")) {
+    return json({ error: "Expected a JSON review." }, 415);
+  }
+  if (Number(request.headers.get("content-length")) > REVIEW_BODY_LIMIT) {
+    return json({ error: "Your review is too long." }, 413);
+  }
+  let body;
+  try {
+    const text = await request.text();
+    if (text.length > REVIEW_BODY_LIMIT) return json({ error: "Your review is too long." }, 413);
+    body = JSON.parse(text);
+  } catch {
+    return json({ error: "Could not read your review." }, 400);
+  }
+  const { submissionId, rating, comment } = body ?? {};
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return json({ error: "Choose a rating from 1 to 5 stars." }, 400);
+  }
+  const trimmed = typeof comment === "string" ? comment.trim() : "";
+  if (!trimmed || trimmed.length > REVIEW_LENGTH || trimmed.includes("\0")) {
+    return json({ error: "Enter a review between 1 and 500 characters." }, 400);
+  }
+  if (typeof submissionId !== "string" || !REVIEW_ID.test(submissionId)) {
+    return json({ error: "Could not read your review." }, 400);
+  }
+
+  // A retry with the same submission ID returns the original review.
+  const review = await withReviewTable(db, () => db.prepare(
+    `INSERT INTO reviews (submission_id, rating, comment) VALUES (?, ?, ?)
+     ON CONFLICT (submission_id) DO UPDATE SET submission_id = excluded.submission_id
+     RETURNING id, rating, comment`
+  ).bind(submissionId, rating, trimmed).first());
+  return json({ review }, 201);
+}
+
+// Set up this table on first use, so the normal Worker deploy can enable reviews.
+// The existing orders and products tables are independent of this setup.
+async function withReviewTable(db, run) {
+  try {
+    return await run();
+  } catch (error) {
+    if (!String(error.message).includes("no such table: reviews")) throw error;
+    await db.prepare(`CREATE TABLE IF NOT EXISTS reviews (
+      id INTEGER PRIMARY KEY,
+      submission_id TEXT NOT NULL UNIQUE,
+      rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+      comment TEXT NOT NULL CHECK (length(comment) BETWEEN 1 AND 500)
+    )`).run();
+    return run();
+  }
+}
 
 // ---------- placing an order ----------
 
