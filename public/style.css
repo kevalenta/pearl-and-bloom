@@ -69,7 +69,7 @@ input,select{border:1px solid #efdce5;border-radius:13px;padding:12px 13px;backg
 .orders{padding:70px 7vw;max-width:900px;margin:auto;text-align:center}
 .order-box{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;background:#eef8ff;padding:20px;border-radius:20px}
 .reviews{position:relative;isolation:isolate;padding:65px 7vw;border-top:1px solid var(--line);text-align:center;scroll-margin-top:130px}
-.review-daisies{position:absolute;inset:20px 5vw auto;z-index:-1;display:flex;justify-content:space-between;font-size:clamp(26px,4vw,56px);pointer-events:none}
+.review-daisies{position:absolute;inset:auto 5vw 28px;z-index:-1;display:flex;justify-content:space-between;font-size:clamp(26px,4vw,56px);pointer-events:none}
 .review-grid{max-width:1050px;margin:25px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .review-grid blockquote,.review-form{background:var(--review-cream);border:1px solid #f1dbe4;border-radius:18px;padding:22px}
 .review-grid blockquote{margin:0;color:var(--ink)}
