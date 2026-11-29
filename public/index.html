@@ -6,44 +6,37 @@
 <title>Pearl & Bloom</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="top-ribbon">♡ <span>Handmade with love</span></div>
 <header class="site-header">
   <div class="navbar">
-    <nav class="nav-links">
-      <a href="#home">Home</a><a href="#shop">Shop</a><a href="#orders">Orders</a>
+    <a class="wordmark" href="#home">Pearl &amp; Bloom</a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#shop">Shop</a><a href="#orders">Track order</a>
     </nav>
     <div class="nav-right">
-      <div class="search"><input id="searchInput" type="search" placeholder="Search..."><span>⌕</span></div>
-      <button id="cartOpen" class="cart-button" aria-label="Cart">🛒<span id="cartCount" class="cart-badge">0</span></button>
+      <input id="searchInput" type="search" placeholder="Search the shop" aria-label="Search the shop">
+      <button id="cartOpen" class="cart-button">Cart <span id="cartCount" class="cart-badge">0</span></button>
     </div>
   </div>
 </header>
 
 <main>
 <section class="hero" id="home">
-  <div class="hero-flowers emoji-flowers left"><span>🌸</span><span>🌸</span><span>🌸</span></div>
-    <div class="hero-flowers emoji-flowers right"><span>🌸</span><span>🌸</span><span>🌸</span></div>
-    <span class="petal p1">✿</span><span class="petal p2">❀</span><span class="petal p3">✿</span><span class="petal p4">❀</span>
-  <h1 class="hero-title">Pearl &amp; Bloom</h1>
-  <div class="sparkle">✦</div>
-  <p class="bio">Hi, my name is Caroline. I love crafts and sports. My favorite color is pastel pink. Thank you for supporting my small business!</p>
-  <div class="heart">♥</div>
+  <div class="hero-copy">
+    <p class="hero-kicker">Handmade jewelry</p>
+    <h1 class="hero-title">Pearl &amp; Bloom</h1>
+    <p class="bio">Hi, my name is Caroline. I love crafts and sports. My favorite color is pastel pink. Thank you for supporting my small business!</p>
+    <a class="hero-link" href="#shop">Shop the collection</a>
+  </div>
+  <img class="hero-photo" src="img/pastel-peach-blossom-feature.webp" alt="Pastel Peach Blossom bracelet with pink, green, and cream beads" width="800" height="1067" fetchpriority="high">
 </section>
 
-<div class="benefits">
-  <div class="benefit"><span>♡</span><span>Handmade<br>with love</span></div>
-  <div class="benefit"><span>🌸</span><span>Colorful<br>&amp; unique</span></div>
-  <div class="benefit"><span>☆</span><span>Made to<br>brighten your day</span></div>
-  <div class="benefit"><span>🎁</span><span>Perfect for<br>gifting</span></div>
-</div>
-
 <section class="section" id="shop">
-  <h2 class="section-title">✨ Shop Our Favorites ✨</h2>
+  <h2 class="section-title">Shop the collection</h2>
   <div class="filters">
     <button class="filter active" data-filter="all">All</button>
     <button class="filter" data-filter="bracelets">Bracelets</button>
@@ -53,38 +46,39 @@
     <button class="filter" data-filter="keychains">Keychains</button>
     <button class="filter" data-filter="paintings">Paintings</button>
   </div>
-  <div class="product-grid" id="productGrid"><!-- products are loaded from /api/products (see app.js) --></div></section>
+  <div class="product-grid" id="productGrid"><!-- products are loaded from /api/products (see app.js) --></div>
+</section>
 
 <section class="orders" id="orders">
  <h2>Track an order</h2>
  <p>Enter the order number and email address used for your order.</p>
- <form class="order-box" id="trackForm"><input id="trackNumber" placeholder="Order number" autocomplete="off"><input id="trackEmail" type="email" placeholder="Email address" autocomplete="email"><button class="primary" type="submit">Find order</button></form>
+ <form class="order-box" id="trackForm"><input id="trackNumber" placeholder="Order number" aria-label="Order number" autocomplete="off"><input id="trackEmail" type="email" placeholder="Email address" aria-label="Email address" autocomplete="email"><button class="primary" type="submit">Find order</button></form>
  <div class="track-result" id="trackResult" hidden></div>
 </section>
 
 <section class="reviews">
- <h2>Customer Love ♡</h2>
+ <h2>Customer reviews</h2>
  <div class="review-grid">
-   <blockquote>“So cute and the colors are perfect!”<br><br>★★★★★</blockquote>
-   <blockquote>“I love that I could customize mine.”<br><br>★★★★★</blockquote>
-   <blockquote>“The perfect little gift.”<br><br>★★★★★</blockquote>
+   <blockquote><span class="review-rating" aria-label="5 out of 5 stars">★★★★★</span>“So cute and the colors are perfect!”</blockquote>
+   <blockquote><span class="review-rating" aria-label="5 out of 5 stars">★★★★★</span>“I love that I could customize mine.”</blockquote>
+   <blockquote><span class="review-rating" aria-label="5 out of 5 stars">★★★★★</span>“The perfect little gift.”</blockquote>
  </div>
 </section>
 </main>
 
 <aside class="cart-drawer" id="cartDrawer">
- <div class="cart-head"><h2>Your Cart</h2><button id="cartClose">×</button></div>
+ <div class="cart-head"><h2>Your cart</h2><button id="cartClose" aria-label="Close cart">×</button></div>
  <div id="cartItems" class="cart-items"><p>Your cart is empty.</p></div>
  <div class="cart-total"><span>Subtotal</span><span id="cartTotal">$0.00</span></div>
  <p class="cart-note">Shipping is picked at checkout.</p>
  <button class="add-btn" id="checkoutBtn">Checkout</button>
 </aside>
 <div id="overlay" class="overlay"></div>
-<footer>Thank you for supporting my small business! 💕</footer>
+<footer>Thank you for supporting my small business!</footer>
 
 <div class="checkout-overlay" id="checkoutOverlay" aria-hidden="true">
   <div class="checkout-card" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
-    <h2 id="checkoutTitle">Shipping details ♡</h2>
+    <h2 id="checkoutTitle">Shipping details</h2>
     <p>Enter where you want your Pearl &amp; Bloom order mailed.</p>
     <form id="orderCheckoutForm" novalidate>
       <input type="text" name="website" id="orderWebsite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
@@ -125,7 +119,6 @@
 
 <div class="order-confirm-overlay" id="orderConfirmOverlay">
   <div class="order-confirm-card">
-    <div class="order-flower">🌸</div>
     <h2>Thank you for your order!</h2>
     <p>Your Pearl &amp; Bloom order number is:</p>
     <div class="order-number" id="newOrderNumber">PB-000000</div>
