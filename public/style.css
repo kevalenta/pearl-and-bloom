@@ -1,5 +1,6 @@
 :root{
   --pink:#ff8fbd; --pink2:#ffd9e9; --pink3:#fff1f7;
+  --hero-text:#e7a4bf;
   --yellow:#ffe27b; --blue:#87c9ff; --mint:#bfe9d3;
   --purple:#d9c2ff; --cream:#fffdfa; --ink:#705b67;
   --line:#f2dbe5; --white:#fff;
@@ -98,7 +99,7 @@ footer{padding:26px;text-align:center;background:linear-gradient(90deg,#ffe8f0,#
   padding-bottom:10px !important;
 }
 .bio{
-  color:#8fd3b5 !important;
+  color:var(--hero-text) !important;
   margin-top:34px !important;
   position:relative;
   z-index:5;
@@ -339,7 +340,7 @@ footer{padding:26px;text-align:center;background:linear-gradient(90deg,#ffe8f0,#
   background:none !important;
   -webkit-background-clip:initial !important;
   background-clip:initial !important;
-  color:#F6DEA2 !important;
+  color:var(--hero-text) !important;
   -webkit-text-stroke:0 !important;
   text-shadow:none !important;
   filter:none !important;
