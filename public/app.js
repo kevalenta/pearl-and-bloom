@@ -36,7 +36,7 @@ window.removeItem=i=>{cart.splice(i,1);renderCart();};
 // ---- Products: loaded from the shop database (managed on the admin page) ----
 function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function productCard(p){
-  const photo=p.photo?`<img class="main" src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" loading="lazy">`:'<div class="no-photo">Photo coming soon</div>';
+  const photo=p.photo?`<img class="main" src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" loading="lazy">`:'<div class="no-photo">🌸</div>';
   // optional second photo: a small thumbnail in the bottom-left corner
   const photo2=p.photo2?`<img class="photo-alt" src="${escapeHtml(p.photo2)}" alt="" loading="lazy">`:'';
   const photos=[p.photo,p.photo2].filter(Boolean);
@@ -45,7 +45,7 @@ function productCard(p){
   const soldOut=p.sold_out?'<span class="product-badge sold-out">Sold out</span>':(low?`<span class="product-badge low">Only ${p.stock} left</span>`:'');
   const btn=p.sold_out
     ?`<button class="add-btn" disabled>Sold out</button>`
-    :`<button class="add-btn" data-product="${escapeHtml(p.name)}" data-price="${Number(p.price).toFixed(2)}" data-stock="${p.stock??''}">Add to cart</button>`;
+    :`<button class="add-btn" data-product="${escapeHtml(p.name)}" data-price="${Number(p.price).toFixed(2)}" data-stock="${p.stock??''}">🛒 Add to Cart</button>`;
   const desc=p.description?`<p class="product-desc">${escapeHtml(p.description)}</p>`:'';
   return `<article class="product-card" data-category="${escapeHtml(p.category)}" data-name="${escapeHtml((p.name+' '+(p.keywords||'')).toLowerCase())}">
     <div class="product-photo real-photo"${zoom}>${soldOut}<button class="fav-btn" aria-label="Favorite">♡</button>${photo}${photo2}</div>
@@ -59,7 +59,7 @@ function wireProductButtons(){
       const stock=btn.dataset.stock===''?null:Number(btn.dataset.stock);
       const inCart=cart.filter(x=>x.name===name).length;
       if(stock!==null && inCart>=stock){
-        alert(stock===0?`Sorry, ${name} is sold out.`:`Only ${stock} of ${name} left, and you already have ${inCart} in your cart.`);
+        alert(stock===0?`Sorry, ${name} is sold out. 🌸`:`Only ${stock} of ${name} left, and you already have ${inCart} in your cart. 🌸`);
         return;
       }
       cart.push({name,price:Number(btn.dataset.price)});
@@ -122,7 +122,7 @@ async function loadProducts(){
   try{
     const res=await fetch('/api/products');
     const products=await res.json();
-    grid.innerHTML=products.length?products.map(productCard).join(''):'<p class="grid-note">New arrivals are coming soon.</p>';
+    grid.innerHTML=products.length?products.map(productCard).join(''):'<p class="grid-note">New goodies coming soon! ♡</p>';
   }catch(err){
     grid.innerHTML='<p class="grid-note">Could not load the shop right now. Please refresh.</p>';
   }
@@ -174,11 +174,11 @@ document.querySelectorAll('.filter').forEach(btn=>{
     if(!msg){
       msg=document.createElement('div');
       msg.id='comingSoonMessage';
-      msg.className='grid-note';
-      msg.textContent='New arrivals are coming soon.';
+      msg.style.cssText='display:none;grid-column:1/-1;text-align:center;padding:55px 20px;font-size:28px;font-weight:700;color:#8b6f87;background:#fff7fb;border-radius:24px;border:2px dashed #f2c9dc;';
+      msg.innerHTML='Coming soon! ♡<div style="font-size:15px;font-weight:400;margin-top:8px;color:#9b8998">New Pearl &amp; Bloom goodies are on the way.</div>';
       document.getElementById('productGrid').appendChild(msg);
     }
-    msg.hidden=f==='all' || visibleCount!==0;
+    msg.style.display=(f!=='all' && visibleCount===0)?'block':'none';
   });
 });
 
@@ -262,7 +262,7 @@ document.querySelectorAll('.charm-btn').forEach(btn=>{
  shippingInputs.forEach(input=>input.addEventListener('change',renderSummary));
 
  function showCheckout(){
-   if(!cart.length){alert('Your cart is empty.');return;}
+   if(!cart.length){alert('Your cart is empty! 🌸');return;}
    renderSummary();
    checkoutError.style.display='none';
    checkoutOverlay.classList.add('open');
@@ -279,7 +279,7 @@ document.querySelectorAll('.charm-btn').forEach(btn=>{
      const payUrl=`https://venmo.com/${VENMO_HANDLE.replace('@','')}?txn=pay&amount=${total.toFixed(2)}&note=${encodeURIComponent(number)}`;
      payBox.innerHTML=`<p><strong>Total: $${total.toFixed(2)}</strong></p><p>Pay with Venmo to <strong>${VENMO_HANDLE}</strong> and put <strong>${number}</strong> in the note.</p><p><a class="primary venmo-btn" href="${payUrl}" target="_blank" rel="noopener">Open Venmo to pay</a></p><img src="${VENMO_QR}" alt="Venmo QR code for ${VENMO_HANDLE}" class="venmo-qr">`;
    } else {
-     payBox.innerHTML=`<p><strong>Total: $${total.toFixed(2)}</strong></p><p>We'll email you about payment and shipping.</p>`;
+     payBox.innerHTML=`<p><strong>Total: $${total.toFixed(2)}</strong></p><p>We'll email you about payment and shipping. 💕</p>`;
    }
    hideCheckout();
    confirmBox.classList.add('open');
@@ -288,7 +288,7 @@ document.querySelectorAll('.charm-btn').forEach(btn=>{
  if(checkoutForm){
    checkoutForm.addEventListener('submit',async function(e){
      e.preventDefault();
-     if(!cart.length){hideCheckout();alert('Your cart is empty.');return;}
+     if(!cart.length){hideCheckout();alert('Your cart is empty! 🌸');return;}
      const val=id=>document.getElementById(id).value.trim();
      const order={
        customer:val('orderName'), email:val('orderEmail'), phone:val('orderPhone'),
@@ -338,7 +338,7 @@ document.querySelectorAll('.charm-btn').forEach(btn=>{
        const data=await res.json();
        if(!res.ok) throw new Error(data.error||'Not found.');
        const when=new Date(data.placed).toLocaleDateString();
-       const labels={new:'Received',paid:'Paid',shipped:'Shipped',done:'Delivered'};
+       const labels={new:'Received 🌸',paid:'Paid 💕',shipped:'Shipped 📬',done:'Delivered ✨'};
        const shipLine=data.shipping?`<br>Shipping: ${data.shipping} — $${data.shippingCost.toFixed(2)}`:'';
        trackResult.innerHTML=`<strong>${data.number}</strong> · placed ${when}<br>Status: <strong>${labels[data.status]||data.status}</strong><br>`+data.items.map(i=>`${i.name} — $${i.price.toFixed(2)}`).join('<br>')+shipLine+`<br><strong>Total: $${data.total.toFixed(2)}</strong>`;
      }catch(err){
