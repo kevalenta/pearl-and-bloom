@@ -9,6 +9,7 @@
 // Email goes out through Microsoft 365 (Graph API) as orders@pearlandbloom.us.
 
 import { adminRouter, listProducts, servePhoto } from "./admin.js";
+import { SOLD_OUT_VISIBLE_MS, withProductVisibility } from "./product-visibility.js";
 
 export default {
   async fetch(request, env) {
@@ -171,21 +172,13 @@ async function placeOrder(request, env) {
   const subtotal = Math.round(items.reduce((sum, it) => sum + it.price, 0) * 100) / 100;
   const total = Math.round((subtotal + shipping.price) * 100) / 100;
 
-  // Inventory: if a product has a stock count, don't sell more than that.
-  const stockProblem = await checkStock(env, items);
-  if (stockProblem) return json({ error: stockProblem, stock: true }, 409);
-
   const number = await makeOrderNumber(env);
   const createdAt = new Date().toISOString();
-
-  await env.DB.prepare(
-    `INSERT INTO orders (number, created_at, status, customer, email, phone, address, city, state, zip, notes, items_json, shipping_method, shipping_cost, total)
-     VALUES (?, ?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  )
-    .bind(number, createdAt, order.customer, order.email, order.phone, order.address, order.city, order.state, order.zip, order.notes, JSON.stringify(items), shipping.label, shipping.price, total)
-    .run();
-
-  await takeStock(env, items);
+  const saved = await saveOrderWithStock(env.DB, { ...order, number, createdAt, items, shipping, total });
+  if (!saved) {
+    const error = await checkStock(env, items) || "Stock changed while you checked out. Please try again.";
+    return json({ error, stock: true }, 409);
+  }
 
   // Email the shop and the customer. If this fails the order is still saved, so don't fail the request.
   try {
@@ -222,15 +215,33 @@ async function checkStock(env, items) {
   return null;
 }
 
-// Lower the stock counts for what was just ordered; anything that hits 0 becomes sold out.
-async function takeStock(env, items) {
-  const stmts = [];
-  for (const [name, qty] of countItems(items)) {
-    stmts.push(env.DB.prepare(
-      "UPDATE products SET stock = MAX(stock - ?, 0), sold_out = CASE WHEN stock - ? <= 0 THEN 1 ELSE sold_out END WHERE name = ? AND stock IS NOT NULL"
-    ).bind(qty, qty, name));
-  }
-  if (stmts.length) await env.DB.batch(stmts);
+// D1 executes a batch in one transaction. Check stock as part of saving the
+// order so two checkouts cannot both claim the last item.
+async function saveOrderWithStock(db, order) {
+  const items = JSON.stringify(order.items);
+  const quantities = `SELECT json_extract(value, '$.name') AS name, COUNT(*) AS qty
+                      FROM json_each(?) GROUP BY name`;
+  const hideAfter = Date.parse(order.createdAt) + SOLD_OUT_VISIBLE_MS;
+  const [saved] = await withProductVisibility(db, () => db.batch([
+    db.prepare(
+      `INSERT INTO orders (number, created_at, status, customer, email, phone, address, city, state, zip, notes, items_json, shipping_method, shipping_cost, total)
+       SELECT ?, ?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+       WHERE NOT EXISTS (
+         SELECT 1 FROM (${quantities}) AS cart JOIN products AS p ON p.name = cart.name
+         WHERE p.active = 1 AND (p.stock < cart.qty OR (p.stock IS NULL AND p.sold_out = 1))
+       )`
+    ).bind(order.number, order.createdAt, order.customer, order.email, order.phone, order.address, order.city, order.state, order.zip, order.notes, items, order.shipping.label, order.shipping.price, order.total, items),
+    // changes() is the number of orders inserted by the preceding statement.
+    db.prepare(
+      `UPDATE products
+       SET stock = stock - cart.qty,
+           sold_out = CASE WHEN stock = cart.qty THEN 1 ELSE sold_out END,
+           hide_after = CASE WHEN stock = cart.qty THEN ? ELSE hide_after END
+       FROM (${quantities}) AS cart
+       WHERE products.name = cart.name AND active = 1 AND stock IS NOT NULL AND changes() = 1`
+    ).bind(hideAfter, items),
+  ]));
+  return saved.meta.changes === 1;
 }
 
 // PB- + 5 digits, unique in the database.

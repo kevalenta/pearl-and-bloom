@@ -22,6 +22,7 @@
 //   DELETE /api/admin/orders/:number
 
 import { json, sendStatusEmail } from "./index.js";
+import { withProductVisibility } from "./product-visibility.js";
 
 const CATEGORIES = ["bracelets", "necklaces", "keychains", "clay", "earrings", "paintings"];
 const STATUSES = ["new", "paid", "shipped", "done"];
@@ -29,9 +30,10 @@ const STATUSES = ["new", "paid", "shipped", "done"];
 // ---------- public ----------
 
 export async function listProducts(env) {
-  const { results } = await env.DB.prepare(
-    "SELECT id, name, category, price, keywords, description, photo, photo2, sold_out, stock FROM products WHERE active = 1 ORDER BY sort, id"
-  ).all();
+  const { results } = await withProductVisibility(env.DB, () => env.DB.prepare(
+    `SELECT id, name, category, price, keywords, description, photo, photo2, sold_out, stock
+     FROM products WHERE active = 1 AND (hide_after IS NULL OR hide_after > ?) ORDER BY sort, id`
+  ).bind(Date.now()).all());
   return json(results, 200, { "cache-control": "no-store" });
 }
 
@@ -175,11 +177,15 @@ async function createProduct(body, env) {
 
 async function updateProduct(id, body, env) {
   const p = cleanProduct(body, true);
+  // A restocked item starts fresh, even if its previous listing already expired.
+  if (p.stock === null || p.stock > 0) p.hide_after = null;
   const keys = Object.keys(p);
   if (!keys.length) return json({ error: "Nothing to change." }, 400);
   if (p.name === "") return json({ error: "Every product needs a name." }, 400);
   const sets = keys.map((k) => `${k} = ?`).join(", ");
-  await env.DB.prepare(`UPDATE products SET ${sets} WHERE id = ?`).bind(...keys.map((k) => p[k]), id).run();
+  await withProductVisibility(env.DB, () => env.DB.prepare(
+    `UPDATE products SET ${sets} WHERE id = ?`
+  ).bind(...keys.map((k) => p[k]), id).run());
   const row = await env.DB.prepare("SELECT * FROM products WHERE id = ?").bind(id).first();
   return row ? json(row) : json({ error: "No such product" }, 404);
 }

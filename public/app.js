@@ -386,6 +386,7 @@ document.querySelectorAll('.charm-btn').forEach(btn=>{
        const data=await res.json();
        if(!res.ok||!data.ok){ if(data.stock) loadProducts(); throw new Error(data.error||'Something went wrong.'); }
        showConfirmation(data.number,data.total);
+       loadProducts();
        checkoutForm.reset();
        renderSummary();
      }catch(err){
