@@ -23,7 +23,7 @@ for (const recipient of ['owner@example.com', undefined, '   ']) {
             return sql.includes('SELECT stock') ? {stock:null,sold_out:0} : null;
           }, async run(){return {};}};
         },
-        async batch(){return [];},
+        async batch(){return [{meta:{changes:1}}];},
       },
     };
     try {
